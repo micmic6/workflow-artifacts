@@ -18,6 +18,9 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
+    outputs:
+      js-filename: ${{ steps.publish-js-filename.outputs.js-filename }}
+
     steps:
       - name: Get code
         uses: actions/checkout@v3
@@ -25,6 +28,11 @@ jobs:
         run: npm ci
       - name: Build website
         run: npm run build
+
+      - name: Publish JS filename
+        id: publish-js-filename
+        run: echo "js-filename=$(find dist/assets -name '*.js' -type f | head -n 1)" >> $GITHUB_OUTPUT
+        
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -38,9 +46,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: build-artifacts
-          
+
       - name: output contents
         run: ls 
+      
+      - name: Output JS filename
+        run: echo "JS filename = ${{ needs.build.outputs.js-filename }}" 
 
       - name: Deploy
         run: echo "Deploying..."
